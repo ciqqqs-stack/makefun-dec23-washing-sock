@@ -1,18 +1,30 @@
 #!/usr/bin/env python3
-"""The Funniest One-Line Excuse: Your Washing Machine Ate a Sock entry: writes entry.txt for the grader."""
+"""Funniest one-line excuse your washing machine would give for eating a sock."""
 import os
 from pathlib import Path
+
 ENTRY = "I'm your washing machine, and I ate that sock because after 3 years of jeans, loose coins and bra hooks, you still blamed me for the clanking. Rent's due."
-def output_path() -> Path:
-    directory = Path(os.getenv("MAKEFUN_OUTPUT_DIR", "/output"))
-    directory.mkdir(parents=True, exist_ok=True)
-    return directory / "entry.txt"
+
+
+def validate(text: str) -> str:
+    text = text.strip()
+    assert text, "entry must not be empty"
+    assert "\n" not in text and "\r" not in text, "entry must be a single line"
+    assert len(text) <= 160, f"entry is {len(text)} chars, limit is 160"
+    assert text.startswith("I'm your washing machine"), "must be first person"
+    assert "sock" in text.lower(), "must mention the sock"
+    assert text.endswith((".", "!", "?")), "must end with punctuation"
+    return text
+
+
 def main() -> None:
-    assert 1 <= len(ENTRY) <= 160, len(ENTRY)
-    assert "\n" not in ENTRY
-    target = output_path()
-    target.write_text(ENTRY + "\n", encoding="utf-8")
-    print(ENTRY)
-    print(f"({len(ENTRY)} / 160 characters)")
+    entry = validate(ENTRY)
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "entry.txt").write_text(entry + "\n", encoding="utf-8")
+    print(entry)
+    print(f"OK: {len(entry)} chars -> {out_dir / 'entry.txt'}")
+
+
 if __name__ == "__main__":
     main()
